@@ -1,0 +1,609 @@
+<!doctype html><html><head><meta charset='utf-8'>
+<meta name='viewport' content='width=device-width,initial-scale=1'>
+<title>LGR Panel — Single File (V2.24S AlignTally NoComment)</title>
+<style>
+:root{
+  --bg:#e6e6e6;
+  --panel:#f5f5f5;
+  --border:#c8c8c8;
+  --text:#111;
+  --btn-red:#d4423b;
+  --btn-blue:#3a6bd8;
+  --btn-yellow:#e5de57;
+  --btn-orange:#f28c28;
+  --btn-green:#35b64b;
+  --btn-pink:#e87da8;
+  --btn-purple:#b78ad9;
+  --btn-gray:#9a9a9a;
+  --btn-dark:#3d3d3d;
+
+  --btn-font: 14px;
+  --btn-minh: 68px;
+  --btn-gap: 8px;
+  --btn-aspect: 1.35;
+}
+*{box-sizing:border-box;}
+html,body{height:100%;}
+body{margin:0;font-family: system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial;color:var(--text); background:var(--bg);}
+.wrapper{max-width:1520px; margin:10px auto; padding:12px;background:white; border:1px solid var(--border); box-shadow:0 6px 20px rgba(0,0,0,.08);}
+.header{display:flex;flex-wrap:wrap;align-items:center;gap:8px;justify-content:space-between;margin-bottom:6px;}
+.title{font-weight:700;letter-spacing:.3px;}
+.badge{font-size:11px;background:#00000010;padding:2px 6px;border-radius:10px;border:1px solid #00000020;}
+
+.screen{
+  border:4px solid #000;
+  padding:18px 34px 18px 24px;
+  background:#efefef;
+  display:flex; flex-direction:column; gap:14px;
+}
+
+.top-layout{
+  display:grid;
+  grid-template-columns: 3fr 2fr;
+  gap:12px;
+  align-items:start;
+  width:100%;
+}
+@media (max-width: 1100px){ .top-layout{ grid-template-columns: 1fr; } }
+
+.grid10{ display:grid; grid-template-columns: repeat(10, 1fr); gap: var(--btn-gap); }
+.btn{
+  display:flex;align-items:center;justify-content:center;
+  border:1px solid #00000055;border-radius:3px;
+  padding:10px 6px;
+  min-height: var(--btn-minh);
+  font-weight:700;font-size: var(--btn-font);
+  user-select:none;cursor:pointer;text-align:center;
+  aspect-ratio: var(--btn-aspect) / 1;
+  transition: transform .05s ease, filter .05s ease, box-shadow .05s ease;
+}
+.btn:hover{ filter: brightness(0.98); }
+.btn:active{ transform: translateY(1px) scale(0.99); box-shadow: inset 0 0 0 9999px rgba(0,0,0,.05); }
+.btn.toggle-active{outline:3px solid #111; box-shadow: inset 0 0 0 3px rgba(255,255,255,.5);}
+
+.btn.gray{ background:var(--btn-gray); color:#fff;}
+.btn.dark{ background:var(--btn-dark); color:#fff;}
+.btn.light{ background:#cfd3d6; color:#111;}
+.btn.red{ background:var(--btn-red); color:#fff;}
+.btn.orange{ background:var(--btn-orange); color:#111;}
+.btn.yellow{ background:var(--btn-yellow); color:#111;}
+.btn.blue{ background:var(--btn-blue); color:#fff;}
+.btn.green{ background:var(--btn-green); color:#111;}
+.btn.pink{ background:var(--btn-pink); color:#111;}
+.btn.purple{ background:var(--btn-purple); color:#fff;}
+.btn.inactive{filter:saturate(.2) brightness(.9); color:#333; cursor:default;}
+.btn.placeholder{ background: var(--btn-gray); color:#fff; cursor:default; }
+.btn.placeholder:hover, .btn.inactive:hover{ filter:none; }
+.btn.placeholder:active, .btn.inactive:active{ transform:none; box-shadow:none; }
+
+.sidebar{
+  display:flex; flex-direction:column;
+  font-size:13px; background:#fff; border:1px solid var(--border); padding:10px; border-radius:4px; width:100%;
+}
+.section-title{font-size:11px;text-transform:uppercase;color:#555;letter-spacing:.1em;margin:4px 0 8px;}
+.tally{display:grid;grid-template-columns: 1.6fr 1fr 1fr;gap:10px;align-items:center;margin-bottom:8px;}
+.tally label{font-weight:700;}
+.numcell input{
+  width:100%;padding:12px;border:1px solid var(--border);border-radius:3px;text-align:right;background:#fafafa;color:#111;
+  font-size:15px;
+}
+hr.sep{border:0;height:1px;background:var(--border);margin:10px 0;}
+.reset-row{ display:flex; gap:8px; }
+.reset-row .btn{ flex:1; min-height: 46px; }
+
+.bottom-layout{
+  display:grid;
+  grid-template-columns: 1.4fr 540px;
+  grid-auto-rows: min-content;
+  gap:16px;
+  width:100%;
+}
+@media (max-width: 1100px){
+  .bottom-layout{ grid-template-columns: 1fr; }
+}
+.form{display:grid;grid-template-columns: repeat(12, 1fr);gap:12px;background:#fff;padding:12px;border:1px solid var(--border);border-radius:4px;}
+@media (max-width: 1100px){ .form{grid-template-columns: repeat(6, 1fr);} }
+.form .field{display:flex;flex-direction:column;gap:6px;min-width:0;}
+.form label{font-size:13px;color:#333;line-height:1.2;white-space:normal;}
+.form input, .form textarea, select{padding:12px;border:1px solid var(--border);border-radius:3px;background:#fff;font-size:16px;min-width:0;}
+.form input[readonly]{background:#fafafa;}
+
+.keypad-wrap{ width:100%; height:100%; display:flex; align-items:flex-start; justify-content:center; }
+kbd.num{
+  display:grid;grid-template-columns:repeat(4,1fr);gap:8px;
+  width: 100%; max-width:540px;
+}
+kbd.num .key{
+  padding:16px;text-align:center;border:1px solid var(--border);background:#f6f6f6;border-radius:4px;cursor:pointer;user-select:none;font-weight:700;font-size:18px;
+  transition: transform .05s ease, filter .05s ease;
+}
+kbd.num .key:hover{ filter: brightness(0.98); }
+kbd.num .key:active{ transform: translateY(1px) scale(0.99); }
+
+/* REFINED: 3×2 actions grid flush under keypad width */
+.actions-grid{ margin-top:-10px;
+  grid-column: 2 / 3;
+  display:grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap:8px;
+  align-items:stretch;
+  width:100%;
+  max-width:540px;        /* match keypad max width */
+  justify-self:center;    /* center under keypad */
+}
+.actions-grid .btn{
+  width:100%;
+  height:50px;            /* slightly shorter to match keypad proportion */
+  display:flex; align-items:center; justify-content:center;
+  padding:0 10px; font-size:14px; border:1px solid var(--border);
+  background:#fff; border-radius:4px; cursor:pointer; font-weight:700;
+}
+.actions-grid .danger{ background: var(--btn-red); color:#fff; border-color:#00000040; }
+.actions-grid .primary{ background: var(--btn-purple); color:#fff; border-color:#00000040; }
+@media (max-width:1100px){
+  .actions-grid{ margin-top:-10px; grid-column: 1 / -1; max-width: none; }
+}
+
+/* New colors */
+.btn.teal{ background:#1fb6aa; color:#fff; }
+.btn.royal{ background:#4169E1; color:#fff; }
+.btn.neon{ background:#39ff14; color:#111; }
+/* Align actions grid tighter under keypad */
+.actions-grid{
+  margin-top:-28px;      /* pull up to kiss the data-entry frame */
+  max-width:540px;       /* same as keypad */
+}
+.actions-grid .btn{ height:48px; }
+/* Optional: tiny tweak to keypad bottom margin for symmetry */
+kbd.num{ margin-bottom:4px; }
+
+/* Tight spacing under keypad */
+kbd.num{ margin-bottom: 0 !important; }
+.actions-grid{ margin-top: -40px !important; }  /* was -28px */
+
+/* FORCE close the gap between keypad and 3x2 actions */
+.bottom-layout{ gap: 0 !important; }
+.actions-grid{ margin-top: -64px !important; } /* pull first row up further */
+
+/* SNUG: maintain side padding between columns but zero vertical gap */
+.bottom-layout{ column-gap: 14px !important; row-gap: 0 !important; }
+
+/* Pull actions grid further up and add left padding so it doesn't crowd Data Entry fields */
+.actions-grid{
+  margin-top: -86px !important;   /* move up more */
+  padding-left: 12px !important;  /* breathing room from left edge */
+  max-width: 520px !important;    /* slightly narrower than keypad to give space */
+}
+
+/* Make action buttons a bit smaller but still legible */
+.actions-grid .btn{
+  height: 44px !important;
+  font-size: 13px !important;
+  padding: 0 8px !important;
+}
+
+/* Align Tally box bottom to PL row by trimming container & button size */
+.sidebar{
+  padding-bottom: 6px !important;
+}
+.tally{ margin-bottom: 6px !important; }  /* subtle trim, fields stay readable */
+.reset-row{
+  margin-top: 4px !important;
+  justify-content: flex-start !important;
+}
+.reset-row .btn{
+  min-height: 34px !important;
+  height: 34px !important;
+  font-size: 12px !important;
+  padding: 6px 10px !important;
+  width: 68% !important;           /* slightly narrower so it doesn't hang below */
+  align-self: flex-start !important;
+}
+</style>
+</head><body>
+
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>LGR Panel — Interactive Training (V2.23R)</title>
+  
+</head>
+<body>
+<div class="wrapper">
+  <div class="header">
+    <div class="title">LGR Panel — Interactive Training Module <span class="badge">V2.23R</span></div>
+    
+  </div>
+
+  <div class="screen">
+    <div class="top-layout">
+      <div class="grid-stack">
+        <!-- Button rows exactly as V2.22 -->
+        <div class="grid10">
+          <div class="btn blue" data-toggle>L-Blue</div>
+          <div class="btn red" data-toggle>L-Red</div>
+          <div class="btn placeholder">PL</div>
+          <div class="btn orange" data-toggle>L-Orange</div>
+          <div class="btn yellow" data-toggle>L-Yellow</div>
+          <div class="btn pink" data-toggle>L-Pink</div>
+          <div class="btn gray" data-toggle>L-Other</div>
+          <div class="btn placeholder">PL</div>
+          <div class="btn placeholder">PL</div>
+          <div class="btn placeholder">PL</div>
+        </div>
+        <div class="grid10" style="margin-top: var(--btn-gap);">
+          <div class="btn blue" data-toggle>R-Blue</div>
+          <div class="btn red" data-toggle>R-Red</div>
+          <div class="btn placeholder">PL</div>
+          <div class="btn orange" data-toggle>R-Orange</div>
+          <div class="btn yellow" data-toggle>R-Yellow</div>
+          <div class="btn pink" data-toggle>R-Pink</div>
+          <div class="btn gray" data-toggle>R-Other</div>
+          <div class="btn placeholder">PL</div>
+          <div class="btn placeholder">PL</div>
+          <div class="btn placeholder">PL</div>
+        </div>
+        <div class="grid10" style="margin-top: var(--btn-gap);">
+          <div class="btn neon" data-toggle>Fungus</div>
+          <div class="btn neon" data-toggle>Colum-naris</div>
+          <div class="btn neon" data-toggle>BKD</div>
+          <div class="btn neon" data-toggle>Parasite</div>
+          <div class="btn neon" data-toggle>Deform-ity</div>
+          <div class="btn neon" data-toggle>Other</div>
+          <div class="btn placeholder">PL</div>
+          <div class="btn placeholder">PL</div>
+          <div class="btn placeholder">PL</div>
+          <div class="btn placeholder">PL</div>
+        </div>
+        <div class="grid10" style="margin-top: var(--btn-gap);">
+          <div class="btn red" data-toggle>Head Inj.</div>
+          <div class="btn red" data-toggle>Eye Inj.</div>
+          <div class="btn red" data-toggle>Operc.</div>
+          <div class="btn red" data-toggle>Body Inj.</div>
+          <div class="btn red" data-toggle>Fin Inj.</div>
+          <div class="btn royal" data-toggle>Eye Hemm.</div>
+          <div class="btn royal" data-toggle>Pop Eye</div>
+          <div class="btn royal" data-toggle>Fin Hemm.</div>
+          <div class="btn royal" data-toggle>Pink Fin</div>
+          <div class="btn royal" data-toggle>Fin Discol.</div>
+        </div>
+        <div class="grid10" style="margin-top: var(--btn-gap);">
+          <div class="btn light" data-toggle>Partial Descale</div>
+          <div class="btn light" data-toggle>Descale</div>
+          <div class="btn light" data-toggle>Descale Pred.</div>
+          <div class="btn placeholder">PL</div>
+          <div class="btn placeholder">PL</div>
+          <div class="btn gray" data-toggle>Bird</div>
+          <div class="btn gray" data-toggle>Fish</div>
+          <div class="btn gray" data-toggle>Lamprey</div>
+          <div class="btn placeholder">PL</div>
+          <div class="btn placeholder">PL</div>
+        </div>
+        <div class="grid10" style="margin-top: var(--btn-gap);">
+          <div class="btn teal" data-toggle>Clr. Mark</div>
+          <div class="btn teal species" data-spec="LV" data-clip="0">LV</div>
+          <div class="btn teal species" data-spec="RV" data-clip="0">RV</div>
+          <div class="btn red" data-toggle>CWT</div>
+          <div class="btn placeholder">PL</div>
+          <div class="btn placeholder">PL</div>
+          <div class="btn light" data-toggle>Enter Weight</div>
+          <div class="btn light" data-toggle>Enter Length</div>
+          <div class="btn light" data-toggle>Clr. Length</div>
+          <div class="btn light" data-toggle>Clr. Weight</div>
+        </div>
+        <div class="grid10" style="margin-top: var(--btn-gap);">
+          <div class="btn green species" data-spec="CH1" data-clip="1">CH1-AD</div>
+          <div class="btn green species" data-spec="CH0" data-clip="1">CH0-AD</div>
+          <div class="btn green species" data-spec="ST"  data-clip="1">ST-AD</div>
+          <div class="btn green species" data-spec="CO"  data-clip="1">CO-AD</div>
+          <div class="btn green species" data-spec="SO"  data-clip="1">SO-AD</div>
+          <div class="btn purple" data-toggle>HO</div>
+          <div class="btn purple" data-toggle>EF</div>
+          <div class="btn placeholder">PL</div>
+          <div class="btn placeholder">PL</div>
+          <div class="btn placeholder">PL</div>
+        </div>
+        <div class="grid10" style="margin-top: var(--btn-gap);">
+          <div class="btn green species" data-spec="CH1" data-clip="0">CH1</div>
+          <div class="btn green species" data-spec="CH0" data-clip="0">CH0</div>
+          <div class="btn green species" data-spec="ST"  data-clip="0">ST</div>
+          <div class="btn green species" data-spec="CO"  data-clip="0">CO</div>
+          <div class="btn green species" data-spec="SO"  data-clip="0">SO</div>
+          <div class="btn purple" data-toggle>LF</div>
+          <div class="btn placeholder">PL</div>
+          <div class="btn light inactive">Misc Incidental Species</div>
+          <div class="btn placeholder">PL</div>
+          <div class="btn placeholder">PL</div>
+        </div>
+      </div>
+
+      <!-- Right: Tally -->
+      <div class="sidebar compact">
+        <div class="section-title">Tank A or None — Clip/Unclip Tally</div>
+        <div class="tally"><label>CH1:</label><div class="numcell"><input id="t_CH1_clip" type="number" min="0" readonly></div><div class="numcell"><input id="t_CH1_un" type="number" min="0" readonly></div></div>
+        <div class="tally"><label>CH0:</label><div class="numcell"><input id="t_CH0_clip" type="number" min="0" readonly></div><div class="numcell"><input id="t_CH0_un" type="number" min="0" readonly></div></div>
+        <div class="tally"><label>ST:</label><div class="numcell"><input id="t_ST_clip" type="number" min="0" readonly></div><div class="numcell"><input id="t_ST_un" type="number" min="0" readonly></div></div>
+        <div class="tally"><label>CO:</label><div class="numcell"><input id="t_CO_clip" type="number" min="0" readonly></div><div class="numcell"><input id="t_CO_un" type="number" min="0" readonly></div></div>
+        <div class="tally"><label>SO:</label><div class="numcell"><input id="t_SO_clip" type="number" min="0" readonly></div><div class="numcell"><input id="t_SO_un" type="number" min="0" readonly></div></div>
+        <div class="tally"><label>UM:</label><div class="numcell"><input id="t_UM_clip" type="number" min="0" readonly></div><div class="numcell"><input id="t_UM_un" type="number" min="0" readonly></div></div>
+        <hr class="sep">
+        <div class="tally"><label>Total:</label><div class="numcell"><input id="t_total_clip" type="number" min="0" readonly></div><div class="numcell"><input id="t_total_un" type="number" min="0" readonly></div></div>
+        <div class="section-title">Special Species Tally</div>
+        <div class="tally"><label>Tank A:</label><div class="numcell"><input id="s_a" type="number" min="0" readonly></div><div class="numcell"><input id="s_b" type="number" min="0" readonly></div></div>
+        <div class="tally"><label>Total Incident:</label><div class="numcell"><input id="inc_total" type="number" min="0" readonly></div><div></div></div>
+        <div class="tally"><label>Total Sampled:</label><div class="numcell"><input id="sample_total" type="number" min="0" value="0" readonly></div><div></div></div>
+        <div class="reset-row"><div class="btn light" id="btnResetTallies">Reset Tallies</div></div>
+      </div>
+    </div>
+
+    <!-- BOTTOM: Data Entry + Keypad + 3x2 actions grid -->
+    <div class="bottom-layout">
+      <div class="form" id="dataEntry">
+        <div class="field" style="grid-column: span 3;"><label>Tank/Trap</label><input id="tankTrap"></div>
+        <div class="field" style="grid-column: span 3;"><label>Species</label><input id="species"></div>
+        <div class="field" style="grid-column: span 3;"><label>S.Species</label><input id="subSpecies"></div>
+        <div class="field" style="grid-column: span 3;"><label>Clip Code</label><input id="clipCode"></div>
+        <div class="field" style="grid-column: span 2;"><label>Elast</label><input id="elast"></div>
+        <div class="field" style="grid-column: span 2;"><label>Color</label><input id="color"></div>
+        <div class="field" style="grid-column: span 2;"><label>CWT</label><input id="cwt"></div>
+        <div class="field" style="grid-column: span 6;"><label>Gen. Comment</label><input id="genComment"></div>
+        <div class="field" style="grid-column: span 12;"><label>Spec. Comment</label><textarea id="specComment" rows="2"></textarea></div>
+        <div class="field" style="grid-column: span 3;"><label>Weight</label><input id="weight" type="number" step="0.01" min="0" class="numfield" readonly></div>
+        <div class="field" style="grid-column: span 3;"><label>Length</label><input id="length" type="number" step="0.1" min="0" class="numfield" readonly></div>
+        <div class="field" style="grid-column: span 3;"><label>Sequence</label><input id="sequence" type="number" min="0" class="numfield" value="101" readonly></div>
+        <div class="field" style="grid-column: span 3;"><label>Site / Batch / Date / Sbatch</label><input id="meta" placeholder="LGR / 25210 / 7/29/2025 / 1"></div>
+      </div>
+
+      <div class="keypad-wrap">
+        <kbd class="num" id="numpad">
+          <div class="key" data-key="7">7</div><div class="key" data-key="8">8</div><div class="key" data-key="9">9</div><div class="key" data-key="CE">CE</div>
+          <div class="key" data-key="4">4</div><div class="key" data-key="5">5</div><div class="key" data-key="6">6</div><div class="key" data-key="←">←</div>
+          <div class="key" data-key="1">1</div><div class="key" data-key="2">2</div><div class="key" data-key="3">3</div><div class="key" data-key="Save">Save</div>
+          <div class="key" data-key="0">0</div><div class="key" data-key=".">.</div><div class="key" data-key=""> </div><div class="key" data-key=""> </div>
+        </kbd>
+      </div>
+
+      <div class="actions-grid">
+        <button class="btn primary" id="btnSave">Save/New</button>
+        <button class="btn danger" id="btnCancel">Cancel</button>
+        <button class="btn" id="btnPrev">Prev</button>
+        <button class="btn" id="btnNext">Next</button>
+        <button class="btn primary" id="btnExport">Export CSV</button>
+        <a class="btn" id="btnOpenData" href="data.html">Open Data Console</a>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+
+
+// Species tally mapping
+const tallies = {
+  CH1:{clip:'t_CH1_clip', un:'t_CH1_un'},
+  CH0:{clip:'t_CH0_clip', un:'t_CH0_un'},
+  ST:{clip:'t_ST_clip',  un:'t_ST_un'},
+  CO:{clip:'t_CO_clip',  un:'t_CO_un'},
+  SO:{clip:'t_SO_clip',  un:'t_SO_un'}
+};
+function incField(id){
+  const el = document.getElementById(id);
+  const v = Math.max(0, parseInt(el.value||'0',10)) + 1;
+  el.value = v;
+}
+function recomputeTotals(){
+  let tClip=0, tUn=0;
+  Object.values(tallies).forEach(({clip,un})=>{
+    tClip += parseInt(document.getElementById(clip).value||'0',10);
+    tUn   += parseInt(document.getElementById(un).value||'0',10);
+  });
+  document.getElementById('t_total_clip').value = tClip;
+  document.getElementById('t_total_un').value = tUn;
+  document.getElementById('sample_total').value = tClip + tUn;
+}
+document.querySelectorAll('.species').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    const spec = btn.getAttribute('data-spec');
+    const clip = btn.getAttribute('data-clip') === '1';
+    if(!tallies[spec]) return;
+    incField(clip ? tallies[spec].clip : tallies[spec].un);
+    btn.classList.add('toggle-active'); setTimeout(()=>btn.classList.remove('toggle-active'), 120);
+    recomputeTotals();
+  });
+});
+document.querySelectorAll('[data-toggle]:not(.species)').forEach(b=>{
+  if(b.classList.contains('placeholder')) return;
+  b.addEventListener('click',()=> b.classList.toggle('toggle-active'));
+});
+
+// Reset tallies
+document.getElementById('btnResetTallies')?.addEventListener('click', ()=>{
+  Object.values(tallies).forEach(({clip,un})=>{
+    document.getElementById(clip).value = 0;
+    document.getElementById(un).value = 0;
+  });
+  document.getElementById('t_total_clip').value = 0;
+  document.getElementById('t_total_un').value = 0;
+  document.getElementById('sample_total').value = 0;
+});
+
+// Keypad wiring
+let activeNumField = null;
+document.querySelectorAll('.numfield').forEach(el=>{
+  el.addEventListener('focus', ()=> activeNumField = el);
+  el.addEventListener('click', ()=> activeNumField = el);
+});
+document.getElementById('numpad').addEventListener('click', e=>{
+  const key = e.target.getAttribute('data-key');
+  if(!key) return;
+  if(!activeNumField){ alert('Tap a numeric field first.'); return; }
+  if(key === 'CE'){ activeNumField.value=''; return; }
+  if(key === '←'){ activeNumField.value = String(activeNumField.value||'').slice(0,-1); return; }
+  if(key === 'Save'){ saveRecord(); return; }
+  if(key === '.' && String(activeNumField.value).includes('.')) return;
+  activeNumField.value = String(activeNumField.value||'') + key;
+});
+
+// Offline storage (IndexedDB)
+const DB_NAME = 'lgr_training_db';
+const DB_STORE = 'records';
+let db = null;
+function openDB(){
+  return new Promise((resolve, reject)=>{
+    const req = indexedDB.open(DB_NAME, 1);
+    req.onupgradeneeded = (e)=>{
+      const d = e.target.result;
+      if(!d.objectStoreNames.contains(DB_STORE)){
+        d.createObjectStore(DB_STORE, {keyPath:'id', autoIncrement:true});
+      }
+    };
+    req.onsuccess = ()=> resolve(req.result);
+    req.onerror = ()=> reject(req.error);
+  });
+}
+async function saveRecord(){
+  if(!db) db = await openDB();
+  const tx = db.transaction(DB_STORE, 'readwrite');
+  const store = tx.objectStore(DB_STORE);
+  const payload = collectPayload();
+  store.add(payload);
+  tx.oncomplete = ()=> alert('Record saved locally (offline).');
+}
+function collectPayload(){
+  const ids = ['tankTrap','species','subSpecies','clipCode','elast','color','cwt','genComment','specComment','weight','length','sequence','meta',
+               't_CH1_clip','t_CH1_un','t_CH0_clip','t_CH0_un','t_ST_clip','t_ST_un','t_CO_clip','t_CO_un','t_SO_clip','t_SO_un','t_UM_clip','t_UM_un',
+               't_total_clip','t_total_un','s_a','s_b','inc_total','sample_total'];
+  const data = {};
+  ids.forEach(id => { const el = document.getElementById(id); if(el) data[id] = el.value || ''; });
+  data.activeButtons = Array.from(document.querySelectorAll('[data-toggle].toggle-active')).map(b=>b.textContent.trim());
+  data.savedAt = new Date().toISOString();
+  return data;
+}
+async function exportCSV(){
+  if(!db) db = await openDB();
+  const tx = db.transaction(DB_STORE, 'readonly');
+  const store = tx.objectStore(DB_STORE);
+  return new Promise((resolve)=>{
+    const rows = [];
+    rows.push(['id','savedAt','tankTrap','species','subSpecies','clipCode','elast','color','cwt','genComment','specComment','weight','length','sequence','meta',
+               't_CH1_clip','t_CH1_un','t_CH0_clip','t_CH0_un','t_ST_clip','t_ST_un','t_CO_clip','t_CO_un','t_SO_clip','t_SO_un','t_UM_clip','t_UM_un',
+               't_total_clip','t_total_un','s_a','s_b','inc_total','sample_total','activeButtons'].join(','));
+    store.openCursor().onsuccess = (e)=>{
+      const cursor = e.target.result;
+      if(cursor){
+        const r = cursor.value;
+        rows.push([cursor.key,r.savedAt,r.tankTrap,r.species,r.subSpecies,r.clipCode,r.elast,r.color,r.cwt,JSON.stringify(r.genComment),JSON.stringify(r.specComment),
+                   r.weight,r.length,r.sequence,JSON.stringify(r.meta),
+                   r.t_CH1_clip,r.t_CH1_un,r.t_CH0_clip,r.t_CH0_un,r.t_ST_clip,r.t_ST_un,r.t_CO_clip,r.t_CO_un,r.t_SO_clip,r.t_SO_un,r.t_UM_clip,r.t_UM_un,
+                   r.t_total_clip,r.t_total_un,r.s_a,r.s_b,r.inc_total,r.sample_total,JSON.stringify(r.activeButtons)].join(','));
+        cursor.continue();
+      }else{
+        resolve(rows.join('\n'));
+      }
+    };
+  });
+}
+document.getElementById('btnSave').onclick = ()=> saveRecord();
+document.getElementById('btnCancel').onclick = ()=> alert('Cancel (simulated)');
+document.getElementById('btnPrev').onclick = ()=> alert('Prev (simulated)');
+document.getElementById('btnNext').onclick = ()=> alert('Next (simulated)');
+document.getElementById('btnExport').onclick = async ()=>{
+  const rows = await exportCSV();
+  const blob = new Blob([rows], {type:'text/csv'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = 'lgr_training_export.csv'; a.click();
+  URL.revokeObjectURL(url);
+};
+
+// Init
+recomputeTotals();
+
+
+</script>
+
+<script>
+// === V2.23S behavior overrides ===
+
+// 1) Sequence auto-tally (starts at 1) and increments on Save/New
+(function(){
+  const seqEl = document.getElementById('sequence');
+  if(seqEl){
+    // make sure it's editable state: we still manage value programmatically
+    // Load or init counter
+    let seq = parseInt(localStorage.getItem('lgr_seq')||'0',10);
+    if(!seq || seq < 1){ seq = 1; }
+    seqEl.value = String(seq);
+
+    // Hook into Save/New
+    const saveBtn = document.getElementById('btnSave');
+    if(saveBtn){
+      const origOnClick = saveBtn.onclick;
+      saveBtn.addEventListener('click', function(){
+        // After record saves, increment sequence
+        seq += 1;
+        localStorage.setItem('lgr_seq', String(seq));
+        seqEl.value = String(seq);
+      });
+    }
+  }
+})();
+
+// 2) Allow manual typing in Weight & Length + keep keypad support
+(function(){
+  const weight = document.getElementById('weight');
+  const length = document.getElementById('length');
+  [weight, length].forEach(el=>{
+    if(!el) return;
+    el.removeAttribute('readonly');
+    el.classList.add('numfield'); // ensure keypad picks it up
+    el.addEventListener('input', ()=>{
+      // disallow negatives and multiple dots handled by browser; ensure min 0
+      if(el.value && Number(el.value) < 0){ el.value = ''; }
+    });
+  });
+})();
+
+// 3) Clicking species buttons fills Species field
+(function(){
+  const speciesField = document.getElementById('species');
+  if(!speciesField) return;
+  // Species buttons have class 'species'; capture label text
+  document.querySelectorAll('.species').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      const label = btn.textContent.trim();
+      speciesField.value = label;
+    });
+  });
+})();
+
+// 4) Clicking CWT populates its CWT field as 'Yes'
+(function(){
+  const cwtField = document.getElementById('cwt');
+  if(!cwtField) return;
+  // Find the CWT button by exact label text
+  const allBtns = Array.from(document.querySelectorAll('[data-toggle]'));
+  const cwtBtn = allBtns.find(b => b.textContent && b.textContent.trim() === 'CWT');
+  if(cwtBtn){
+    cwtBtn.addEventListener('click', ()=>{
+      cwtField.value = 'Yes';
+    });
+  }
+})();
+
+// 5) Ensure the keypad still works: pick up focus events even if user typed manually first
+(function(){
+  let activeNumField = null;
+  document.querySelectorAll('.numfield').forEach(el=>{
+    el.addEventListener('focus', ()=> activeNumField = el);
+    el.addEventListener('click', ()=> activeNumField = el);
+  });
+  // If numpad exists, we rely on the earlier handler that was shipped in V2.23
+})();
+</script>
+
+</body>
+</html>
+
+</body></html>
